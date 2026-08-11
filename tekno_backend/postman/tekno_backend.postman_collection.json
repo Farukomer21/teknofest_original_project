@@ -1,0 +1,243 @@
+{
+  "info": {
+    "name": "Tekno Backend - Teknofest 2026",
+    "description": "Celebi-5G backend. Sirasiyla calistirin: 1 -> 2 -> 3 -> 4 -> 5 -> 6.\nflowId ve executionId test scriptleriyle otomatik degiskene yazilir.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "mockUrl", "value": "http://localhost:9090" },
+    { "key": "phoneNumber", "value": "+905390000020" },
+    { "key": "flowId", "value": "" },
+    { "key": "executionId", "value": "" },
+    { "key": "authorizeUrl", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0 - Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] },
+        "description": "Servis ayakta mi. 200 { status: ok }"
+      },
+      "response": []
+    },
+    {
+      "name": "1 - NV Start",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = pm.response.json();",
+              "pm.collectionVariables.set('flowId', d.flowId);",
+              "pm.collectionVariables.set('authorizeUrl', d.authorizeUrl);",
+              "console.log('flowId =', d.flowId);",
+              "console.log('authorizeUrl =', d.authorizeUrl);",
+              "pm.test('200 dondu', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"phoneNumber\": \"{{phoneNumber}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/number-verification/start",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "number-verification", "start"]
+        },
+        "description": "Mobil uygulama telefon numarasini gonderir.\nDonen authorizeUrl'i mobil uygulama HUCRESEL AG uzerinden acmalidir.\n\n-> 200 { flowId, correlationId, authorizeUrl }"
+      },
+      "response": []
+    },
+    {
+      "name": "2 - Authorize (mock) - 302 yakala",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 302) {",
+              "    const loc = pm.response.headers.get('location');",
+              "    const code = new URL(loc).searchParams.get('code');",
+              "    pm.collectionVariables.set('operatorAuthCode', code);",
+              "    console.log('callback URL =', loc);",
+              "    pm.test('code alindi', () => pm.expect(code).to.be.a('string'));",
+              "} else {",
+              "    pm.test('302 bekleniyordu', () => pm.expect(pm.response.code).to.eql(302));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": { "followRedirects": false },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{mockUrl}}/oauth2/authorize?response_type=code&client_id=test-client-id&redirect_uri={{baseUrl}}/api/auth/callback&scope=openid dpv:FraudPreventionAndDetection%23number-verification:verify dpv:RequestedServiceProvision%23quality-on-demand:sessions:create&state={{flowId}}",
+          "host": ["{{mockUrl}}"],
+          "path": ["oauth2", "authorize"],
+          "query": [
+            { "key": "response_type", "value": "code" },
+            { "key": "client_id", "value": "test-client-id" },
+            { "key": "redirect_uri", "value": "{{baseUrl}}/api/auth/callback" },
+            {
+              "key": "scope",
+              "value": "openid dpv:FraudPreventionAndDetection%23number-verification:verify dpv:RequestedServiceProvision%23quality-on-demand:sessions:create"
+            },
+            { "key": "state", "value": "{{flowId}}" }
+          ]
+        },
+        "description": "GERCEKTE bu istegi mobil uygulama hucresel ag uzerinden acar.\nPostman'de 'Automatically follow redirects' KAPALI olmali (bu istekte zaten kapali).\n\nGercek OGW icin {{mockUrl}} yerine https://opengateway.turkcell.com.tr kullanin."
+      },
+      "response": []
+    },
+    {
+      "name": "3 - Callback (302'yi takip et)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/callback?code={{operatorAuthCode}}&state={{flowId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "callback"],
+          "query": [
+            { "key": "code", "value": "{{operatorAuthCode}}" },
+            { "key": "state", "value": "{{flowId}}" }
+          ]
+        },
+        "description": "Backend burada code -> access_token degisimini yapar ve numarayi dogrular.\nGercek akista bu adimi mobil uygulama 302'yi takip ederek otomatik cagirir."
+      },
+      "response": []
+    },
+    {
+      "name": "4 - NV Status (polling)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = pm.response.json();",
+              "console.log('status =', d.status, ' verified =', d.devicePhoneNumberVerified);",
+              "pm.test('COMPLETED', () => pm.expect(d.status).to.eql('COMPLETED'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/number-verification/status/{{flowId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "number-verification", "status", "{{flowId}}"]
+        },
+        "description": "Mobil uygulama bunu 1-2 sn araliklarla yoklar.\n\n-> { status: PENDING|COMPLETED|FAILED, devicePhoneNumberVerified: true|false|null }"
+      },
+      "response": []
+    },
+    {
+      "name": "5 - QoD Session",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "const d = pm.response.json();",
+              "console.log('sessionId =', d.sessionId, ' qosStatus =', d.qosStatus);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"flowId\": \"{{flowId}}\",\n  \"duration\": 300\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/qod/sessions",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "qod", "sessions"]
+        },
+        "description": "duration: saniye. Indirme + upload penceresini kapsamali (60 degil, 300+ verin).\nBackend OGW'ye qosProfile=teknofest2026 ve ipv4Address=0.0.0.0/0 ile gider.\n\n-> 201 { sessionId, duration, qosStatus: REQUESTED }"
+      },
+      "response": []
+    },
+    {
+      "name": "6 - Video Upload",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('202 Accepted', () => pm.response.to.have.status(202));",
+              "const d = pm.response.json();",
+              "pm.collectionVariables.set('executionId', d.executionId);",
+              "console.log('executionId =', d.executionId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [{ "key": "video", "type": "file", "src": [], "description": "MP4 dosyasini burada secin" }]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/video/upload",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "video", "upload"]
+        },
+        "description": "multipart/form-data, alan adi 'video'.\nContent-Type header'i ELLE eklemeyin, Postman boundary ile birlikte kendi ekler.\nBackend dosyayi kaydedip AI konteynerini tetikler ve hemen doner.\n\n-> 202 { executionId, status: PROCESSING }"
+      },
+      "response": []
+    },
+    {
+      "name": "7 - AI Results (polling)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = pm.response.json();",
+              "console.log('status =', d.status);",
+              "if (d.status === 'DONE') console.log('arac:', JSON.stringify(d.results.arac_bilgisi));",
+              "if (d.status === 'FAILED') console.log('hata:', d.error);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/video/results/{{executionId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "video", "results", "{{executionId}}"]
+        },
+        "description": "PROCESSING / DONE (+results) / FAILED (+error)"
+      },
+      "response": []
+    }
+  ]
+}

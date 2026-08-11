@@ -1,0 +1,23 @@
+================================================================================
+  BUUNTARGET - PROJE AÇIKLAMALARI (DESCRIPTIONS)
+================================================================================
+
+[1] GITHUB REPO SHORT DESCRIPTION (GitHub Proje Özeti - Max 350 Karakter):
+--------------------------------------------------------------------------------
+Turkcell Open Gateway (5G NV + QoD API) entegreli, YOLOv8 ve BoT-SORT tabanlı Entegre Araç ve Sürücü Analiz Sistemi (BUUNTARGET Mobil Uygulaması). TEKNOFEST 2026 Akıllı Ulaşım Projesi.
+
+[2] KISA PROJE AÇIKLAMASI (Özet / Sosyal Medya / YouTube İçin):
+--------------------------------------------------------------------------------
+BUUNTARGET, TEKNOFEST 2026 Akıllı Ulaşım kategorisinde geliştirilmiş; mobil uygulama, 5G hücresel ağ doğrulaması (Turkcell Open Gateway NV) ve dinamik bant genişliği servisi (QoD) ile entegre çalışan derin öğrenme tabanlı araç ve sürücü analiz sistemidir. Sistem, sürüş esnasında kaydedilen videolar üzerinden araç tespiti, plaka okuma, emniyet kemeri ihlali, sigara ve cep telefonu kullanımı ile slalom tespiti yaparak uçtan uca otomatik analiz raporu üretir.
+
+[3] DETAYLI TEKNOFEST BAŞVURU & PORTAL AÇIKLAMASI:
+--------------------------------------------------------------------------------
+BUUNTARGET, sürücü güvenliğini artırmak, trafik ihlallerini tespit etmek ve 5G teknolojilerinin akıllı ulaşım sistemlerine entegrasyonunu sağlamak amacıyla geliştirilmiş kapsamlı bir projedir. 
+
+Sistem üç temel katmandan oluşmaktadır:
+1. BUUNTARGET Mobil Uygulaması (TARGET_4.APK): Sürücülerin güvenli biçimde sisteme erişmesini ve canlı video verilerini iletmesini sağlar.
+2. Turkcell Open Gateway 5G Entegrasyonu: SIM kart üzerinden şifresiz ve güvenli doğrulama (Number Verification) ve video aktarımı esnasında kesintisiz bant genişliği (Quality-on-Demand) sunar.
+3. Yapay Zeka & Bilgisayarlı Görü Motoru: YOLOv8, BoT-SORT ve EasyOCR modelleri ile araç tipi/rengi tespiti, plaka tanıma, emniyet kemeri kontrolü, sigara/telefon kullanımı tespiti ve slalom ihlali analizlerini gerçekleştirir.
+
+Proje kapsamında hazırlanan jüri sunum slaytları (celebi_sunum.pptx) ve demo/ekran kaydı videoları (teknofest_2026-08-08_15-36-23.mp4) repository içerisinde yer almaktadır.
+================================================================================

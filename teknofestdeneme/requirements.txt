@@ -1,0 +1,11 @@
+# torch ve torchvision Dockerfile'da CUDA 12.1 index'inden kurulur:
+# RUN pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+# Bu dosyaya YAZILMAMALI — yoksa pip PyPI'dan CPU sürümünü override eder.
+ultralytics
+paddlepaddle==2.6.2
+paddleocr==2.9.1
+opencv-python==4.9.0.80
+numpy==1.26.4
+pillow
+lap
+

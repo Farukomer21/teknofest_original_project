@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Target",
+    "slug": "tekno-front",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "target",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F2F0EA"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "tr.teknofest.opengw"
+    },
+    "android": {
+      "package": "tr.teknofest.opengw",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFC629"
+      }
+    },
+    "extra": {
+      "_backendUrl": "Bos birakilirsa Metro host'undan turetilir (yerel gelistirme). Dolu ise o adres kullanilir.",
+      "backendUrl": "http://34.21.119.130:8080"
+    },
+    "plugins": [
+      "expo-video",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
+    ],
+    "icon": "./assets/icon.png"
+  }
+}

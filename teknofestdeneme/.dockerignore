@@ -1,0 +1,30 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Git
+.git/
+.gitignore
+.github/
+
+# Dokümantasyon
+README.md
+ftr.pdf
+
+# Test videoları (build context'ini şişirir, runtime'da mount edilir)
+video_*.mp4
+
+# Çalışma zamanı çıktıları
+output/
+sonuclar.json
+results.json
+
+# Eğitim klasörü (üretim imajında gerekmez)
+train/
+datasets/
+runs/
+
+# Geliştirici araçları
+.vscode/
+.idea/
